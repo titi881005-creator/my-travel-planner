@@ -4,13 +4,35 @@ const host=document.querySelector('#account'),app=document.querySelector('#app')
 let auth,store,api,ref,user,unsubscribe,revision=0,dirty=false,writing=false,conflict=false,ready=false,epoch=0,latest=null;
 let cacheKey='tripbook.v2',message='尚未登入，行程保存在此瀏覽器',booting=false;
 const configured=['apiKey','authDomain','projectId','appId'].every(k=>firebaseConfig[k]);
+let accountDialog=null;
+function accountNotice(){return /失敗|無法|衝突|過大|中斷/.test(message)?message:'';}
+function accountContent(){
+  const notice=accountNotice();
+  return h('section',{class:'account-menu-content'},
+    h('div',{class:'account-menu-heading'},h('h2',{},'帳號與同步'),h('button',{class:'account-close',type:'button','aria-label':'關閉帳號選單',onclick:()=>accountDialog?.close()},'×')),
+    h('p',{class:'account-person'},user?(user.displayName||user.email||'Google 帳號'):'尚未登入'),
+    notice?h('p',{class:'account-status',role:'alert'},notice):null,
+    h('div',{class:'account-menu-actions'},
+      h('button',{class:'btn w',type:'button',disabled:booting||writing,onclick:user?logout:login},user?'登出':'使用 Google 登入'),
+      user&&!ready?h('button',{class:'btn g',type:'button',onclick:()=>changed(user)},'重試連線'):null,
+      user&&ready?h('button',{class:'btn g',type:'button',onclick:()=>conflict?resolveConflict():flush()},conflict?'處理版本衝突':'立即同步'):null,
+      user&&ready?h('button',{class:'btn w',type:'button',onclick:importGuest},'匯入本機行程'):null));
+}
+function openAccount(){
+  if(accountDialog?.open)return;
+  const dialog=modal(accountContent());accountDialog=dialog;
+  dialog.classList.add('account-drawer');
+  dialog.setAttribute('aria-label','帳號與同步');
+  dialog.addEventListener('close',()=>{if(accountDialog===dialog)accountDialog=null;});
+  dialog.addEventListener('click',event=>{
+    const bounds=dialog.getBoundingClientRect();
+    if(event.target===dialog&&(event.clientX<bounds.left||event.clientX>bounds.right||event.clientY<bounds.top||event.clientY>bounds.bottom))dialog.close();
+  });
+}
 function banner(){
-  const notice=/失敗|無法|衝突|過大|中斷/.test(message)?message:'';
-  host.replaceChildren(h('section',{class:'card c2 account-card'},h('div',{class:'account-copy'},h('strong',{class:'account-name'},user?'☁️ '+(user.displayName||user.email||'Google 帳號'):'☁️ 行程雲端同步'),notice?h('span',{class:'account-status',role:'status','aria-live':'polite'},notice):null),h('div',{class:'account-actions'},
-    h('button',{class:'btn s w',type:'button',disabled:booting||writing,onclick:user?logout:login},user?'登出':'使用 Google 登入'),
-    user&&!ready?h('button',{class:'btn s g',type:'button',onclick:()=>changed(user)},'重試連線'):null,
-    user&&ready?h('button',{class:'btn s g',type:'button',onclick:()=>conflict?resolveConflict():flush()},conflict?'處理版本衝突':'立即同步'):null,
-    user&&ready?h('button',{class:'btn s w',type:'button',onclick:importGuest},'匯入本機行程'):null)));
+  const notice=accountNotice();
+  host.replaceChildren(h('button',{class:'account-trigger',type:'button','aria-label':notice?'帳號與同步，需要處理':'帳號與同步','aria-haspopup':'dialog',title:'帳號與同步',onclick:openAccount},h('span',{'aria-hidden':'true'},user?'☁️':'👤'),notice?h('span',{class:'account-alert','aria-hidden':'true'}):null));
+  if(accountDialog?.open)accountDialog.replaceChildren(accountContent());
 }
 function storeLocal(data){localStorage.setItem(cacheKey,JSON.stringify({data,revision,dirty}));}
 window.cloudSave=data=>{

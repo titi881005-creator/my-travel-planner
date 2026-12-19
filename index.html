@@ -113,6 +113,22 @@ input,select,textarea{min-width:0;max-width:100%}
 @keyframes fl{50%{transform:translateY(-6px)}}
 @keyframes dr{to{transform:translateX(24px)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* Compact account entry with an on-demand side drawer. */
+#account{display:flex;justify-content:flex-end;padding-top:calc(10px + env(safe-area-inset-top,0px))!important;padding-bottom:0!important}
+.account-trigger,.account-close{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;min-height:44px;flex:none;border:2px solid var(--ink);border-radius:50%;background:#fff;color:var(--ink);cursor:pointer;position:relative;box-shadow:2px 2px 0 var(--ink)}
+.account-trigger{font-size:22px}
+.account-close{font:28px/1 sans-serif;box-shadow:none}
+.account-trigger:active{transform:translate(1px,1px);box-shadow:none}
+.account-alert{position:absolute;width:10px;height:10px;border-radius:50%;background:#a02c1e;top:0;right:0;border:2px solid var(--bg)}
+.modal.account-drawer{position:fixed;inset:0 0 0 auto;margin:0;width:min(360px,calc(100vw - 28px));height:100dvh;max-height:100dvh;max-width:none;border:0;border-left:2px solid var(--ink);border-radius:24px 0 0 24px;box-shadow:-8px 0 32px #3e3a3920;padding:calc(20px + env(safe-area-inset-top,0px)) 20px calc(24px + env(safe-area-inset-bottom,0px));animation:drawer-in .2s ease-out}
+.account-menu-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.account-menu-heading h2{font-size:22px}
+.account-person{padding:20px 0;border-bottom:1px solid #3e3a3926;font-weight:700;overflow-wrap:anywhere}
+.account-menu-actions{display:grid;gap:12px;margin-top:24px}
+.account-menu-actions .btn{margin:0;min-height:48px;width:100%;font-size:16px;display:flex;align-items:center;justify-content:center}
+.account-drawer .account-status{font-size:14px;color:#a02c1e}
+@keyframes drawer-in{from{transform:translateX(100%)}to{transform:translateX(0)}}
+@media(prefers-reduced-motion:reduce){.modal.account-drawer{animation:none}}
 </style>
 </head>
 <body>
@@ -276,6 +292,6 @@ render();
 window.tripbook={get:()=>JSON.parse(JSON.stringify(DB)),set:d=>{if(!d||!Array.isArray(d.trips))throw Error('行程資料格式錯誤');DB=JSON.parse(JSON.stringify(d));DB.trips.forEach(norm);S.v='home';render()},h,modal,toast};
 </script>
 <script type="module" src="./exchange.js"></script>
-<script type="module" src="./cloud.js?v=20261219-mobile-2"></script>
+<script type="module" src="./cloud.js?v=20261219-drawer-1"></script>
 </body>
 </html>
