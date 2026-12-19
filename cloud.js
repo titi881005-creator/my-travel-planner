@@ -5,11 +5,12 @@ let auth,store,api,ref,user,unsubscribe,revision=0,dirty=false,writing=false,con
 let cacheKey='tripbook.v2',message='尚未登入，行程保存在此瀏覽器',booting=false;
 const configured=['apiKey','authDomain','projectId','appId'].every(k=>firebaseConfig[k]);
 function banner(){
-  host.replaceChildren(h('section',{class:'card c2'},h('div',{class:'row'},h('strong',{},user?'☁️ '+(user.displayName||user.email||'Google 帳號'):'☁️ 行程雲端同步'),h('span',{role:'status','aria-live':'polite',style:'flex:1'},message),
+  const notice=/失敗|無法|衝突|過大|中斷/.test(message)?message:'';
+  host.replaceChildren(h('section',{class:'card c2 account-card'},h('div',{class:'account-copy'},h('strong',{class:'account-name'},user?'☁️ '+(user.displayName||user.email||'Google 帳號'):'☁️ 行程雲端同步'),notice?h('span',{class:'account-status',role:'status','aria-live':'polite'},notice):null),h('div',{class:'account-actions'},
     h('button',{class:'btn s w',type:'button',disabled:booting||writing,onclick:user?logout:login},user?'登出':'使用 Google 登入'),
     user&&!ready?h('button',{class:'btn s g',type:'button',onclick:()=>changed(user)},'重試連線'):null,
     user&&ready?h('button',{class:'btn s g',type:'button',onclick:()=>conflict?resolveConflict():flush()},conflict?'處理版本衝突':'立即同步'):null,
-    user&&ready?h('button',{class:'btn s w',type:'button',onclick:importGuest},'匯入未登入行程'):null)));
+    user&&ready?h('button',{class:'btn s w',type:'button',onclick:importGuest},'匯入本機行程'):null)));
 }
 function storeLocal(data){localStorage.setItem(cacheKey,JSON.stringify({data,revision,dirty}));}
 window.cloudSave=data=>{

@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>旅行手帳</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&display=swap">
 <style>
@@ -19,7 +19,7 @@ h1,h2,h3{margin:.2em 0;line-height:1.3}
 .btn.p{background:var(--pk)}.btn.b{background:var(--bl)}.btn.g{background:var(--gr)}.btn.w{background:#fff}
 .card{border:3px solid var(--ink);border-radius:26px;padding:16px;box-shadow:5px 5px 0 var(--ink);animation:in .4s both;position:relative;min-width:0}
 .c0{background:var(--c0)}.c1{background:var(--c1)}.c2{background:var(--c2)}.c3{background:var(--c3)}
-.g{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+div.g{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
 .tape{position:absolute;top:-12px;left:24px;width:70px;height:22px;background:var(--ye);border:2px solid var(--ink);transform:rotate(-4deg);opacity:.9}
 .b-{border:2px solid var(--ink);border-radius:999px;padding:0 10px;font-size:13px;display:inline-block;margin:2px;background:#fff}
 .nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:3px solid var(--ink);padding:8px 12px}
@@ -48,6 +48,66 @@ input[type=checkbox]{width:24px;min-height:24px;display:inline-block;vertical-al
 .empty{text-align:center;padding:24px}
 .note{font-size:14px}
 .bar{height:18px;border:3px solid var(--ink);border-radius:999px;background:#fff;overflow:hidden}.bar i{display:block;height:100%;background:var(--gr)}
+/* Responsive layout and touch controls */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+button,a,input,select,textarea{touch-action:manipulation}
+.card,.hero>*,.row>*{min-width:0}
+.card{overflow-wrap:anywhere}
+.btn{max-width:100%}
+.account-card{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.account-copy{flex:1 1 230px;min-width:0}
+.account-name{display:block;overflow-wrap:anywhere}
+.account-status{display:block;font-size:14px;margin-top:3px;overflow-wrap:anywhere}
+.account-actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.account-actions .btn{margin:0}
+.trip-name{min-width:0;overflow-wrap:anywhere}
+.modal{overflow-y:auto;overscroll-behavior:contain;max-width:calc(100vw - 24px);max-height:calc(100dvh - 32px);margin:auto}
+input,select,textarea{min-width:0;max-width:100%}
+#toast{max-width:calc(100vw - 32px);width:max-content;text-align:center;bottom:calc(18px + env(safe-area-inset-bottom,0px));overflow-wrap:anywhere}
+.tabs,.days{overscroll-behavior-x:contain;scrollbar-width:thin}
+.tabs{padding:2px 4px 6px 0;min-width:0}
+@media(max-width:600px){
+  body{line-height:1.55}
+  .wrap{padding:12px max(16px,env(safe-area-inset-right,0px)) calc(32px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px))}
+  #account{padding-top:calc(12px + env(safe-area-inset-top,0px));padding-bottom:8px!important}
+  h1{font-size:26px;overflow-wrap:anywhere}h2{font-size:22px}h3{font-size:19px}
+  .card{padding:14px;border-radius:22px;box-shadow:4px 4px 0 var(--ink)}
+  .btn,.btn.s{min-height:44px;padding:7px 12px;font-size:14px;line-height:1.4;display:inline-flex;align-items:center;justify-content:center;text-align:center}
+  input,select,textarea{font-size:16px}
+  .account-card{gap:10px;padding:12px 14px}
+  .account-copy{flex-basis:100%}
+  .account-name{font-size:16px}
+  .account-status{font-size:13px}
+  .account-actions{width:100%;gap:8px}
+  .account-actions .btn{flex:1 1 auto;font-size:13px;padding:7px 10px}
+  .home-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
+  .home-tools .btn{width:100%;margin:0}
+  .trip-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px!important;margin-top:14px!important}
+  .trip-actions .btn{width:100%;margin:0;padding-inline:6px}
+  .nav{padding:8px max(12px,env(safe-area-inset-right,0px)) 6px max(12px,env(safe-area-inset-left,0px));top:env(safe-area-inset-top,0px)}
+  .nav .in{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .nav .btn{margin:0}
+  .trip-name{grid-column:1;grid-row:1;align-self:center;font-size:17px}
+  .nav-edit{grid-column:2;grid-row:1;justify-self:end}
+  .nav-back{grid-column:1;grid-row:2}
+  .nav-exchange{grid-column:2;grid-row:2}
+  .tabs{grid-column:1/-1;grid-row:3;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;padding:2px 3px 5px 0;overflow:visible}
+  .tabs .btn{min-width:0;padding:7px 2px;font-size:13px;white-space:normal;border-width:2px;border-radius:14px}
+  .hero{gap:16px}
+  .hero .ill{width:100%;max-width:260px;justify-self:center}
+  .trip-grid .ill{max-width:240px;margin:0 auto 12px}
+  div.g{gap:18px}
+  .days{gap:10px;padding:8px 5px 14px 0}
+  .days .btn{display:block;min-width:88px;min-height:68px;padding:8px 12px}
+  .tl{margin-left:2px;padding-left:10px;border-left-width:3px}
+  .tl .card{padding:12px}
+  .tl .row{gap:8px}
+  .tl .row .btn{margin:0;flex:1 1 92px}
+  .modal{padding:16px;border-radius:20px;width:calc(100vw - 24px);box-shadow:4px 4px 0 var(--ink);max-height:calc(100dvh - 32px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
+  .modal .btn{margin-top:10px}
+  #toast{border-radius:18px;font-size:14px;padding:8px 14px}
+}
+
 @keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1}}
 @keyframes pop{0%{transform:scale(.94)}60%{transform:scale(1.04)}100%{transform:scale(1)}}
 @keyframes fl{50%{transform:translateY(-6px)}}
@@ -156,12 +216,12 @@ const span=t=>{const a=pd(t.start),b=pd(t.end);return a&&b&&b>=a?(dd(a,b)+1)+' �
 const btn=(l,a,o={})=>h('button',Object.assign({class:'btn s '+(o.c||'w'),type:'button','data-a':a},o.d||{}),l);
 function viewHome(){const list=DB.trips.filter(t=>!!t.archived===S.arch);
 return h('main',{class:'wrap'},h('h1',{},'📒 我的旅行'),h('p',{class:'note'},'未登入時行程保存在此瀏覽器；登入 Google 後可同步到其他瀏覽器。建議定期匯出 JSON 備份。'),
-h('div',{class:'row'},h('button',{class:'btn p',type:'button','data-a':'newTrip'},'＋ 新增旅程'),btn('💱 匯率換算','exchange',{c:'g'}),btn('匯出全部','expAll',{c:'b'}),btn('匯入','imp',{c:'b'}),btn(S.arch?'返回進行中旅程':'查看已封存','togArch'),btn('重設示範資料','reset')),
-list.length?h('div',{class:'g',style:'margin-top:18px'},list.map((t,i)=>h('article',{class:'card c'+(i%4)},h('div',{class:'tape'}),illo(t),h('h2',{},t.name),t.sub?h('div',{class:'note'},t.sub):null,h('div',{},'🌏 '+(t.country||'—')+'｜'+(t.cities.map(c=>c.name).join('、')||'—')),h('div',{class:'note'},(t.start||'?')+' → '+(t.end||'?')+'（'+span(t)+'）'),h('div',{},h('span',{class:'b-'},'● '+status(t)),h('span',{class:'b-'},cd(t))),
-h('div',{class:'row',style:'margin-top:8px'},btn('開啟','open',{c:'p',d:{'data-id':t.id}}),btn('編輯','editTrip',{d:{'data-id':t.id}}),btn('複製','dupTrip',{d:{'data-id':t.id}}),btn(t.archived?'取消封存':'封存','arcTrip',{d:{'data-id':t.id}}),btn('匯出','expOne',{d:{'data-id':t.id}}),btn('刪除','delTrip',{d:{'data-id':t.id}}))))):
+h('div',{class:'row home-tools'},h('button',{class:'btn p',type:'button','data-a':'newTrip'},'＋ 新增旅程'),btn('💱 匯率換算','exchange',{c:'g'}),btn('匯出全部','expAll',{c:'b'}),btn('匯入','imp',{c:'b'}),btn(S.arch?'返回進行中旅程':'查看已封存','togArch'),btn('重設示範資料','reset')),
+list.length?h('div',{class:'g trip-grid',style:'margin-top:18px'},list.map((t,i)=>h('article',{class:'card c'+(i%4)},h('div',{class:'tape'}),illo(t),h('h2',{},t.name),t.sub?h('div',{class:'note'},t.sub):null,h('div',{},'🌏 '+(t.country||'—')+'｜'+(t.cities.map(c=>c.name).join('、')||'—')),h('div',{class:'note'},(t.start||'?')+' → '+(t.end||'?')+'（'+span(t)+'）'),h('div',{},h('span',{class:'b-'},'● '+status(t)),h('span',{class:'b-'},cd(t))),
+h('div',{class:'row trip-actions',style:'margin-top:8px'},btn('開啟','open',{c:'p',d:{'data-id':t.id}}),btn('編輯','editTrip',{d:{'data-id':t.id}}),btn('複製','dupTrip',{d:{'data-id':t.id}}),btn(t.archived?'取消封存':'封存','arcTrip',{d:{'data-id':t.id}}),btn('匯出','expOne',{d:{'data-id':t.id}}),btn('刪除','delTrip',{d:{'data-id':t.id}}))))):
 h('div',{class:'card c1 empty',style:'margin-top:18px'},h('h2',{},S.arch?'沒有封存的旅程':'還沒有旅程'),h('p',{},S.arch?'封存的旅程會出現在這裡。':'建立第一趟旅程，開始整理你的手帳吧！'),S.arch?null:h('button',{class:'btn p',type:'button','data-a':'newTrip'},'＋ 新增旅程')))}
 function viewTrip(){const t=T();if(!t){S.v='home';return viewHome()}const tabs=[['home','首頁'],['fl','航班'],['day','每日行程'],['todo','待辦清單'],['stay','住宿']];
-const nav=h('nav',{class:'nav','aria-label':'旅程導覽'},h('div',{class:'in'},btn('← 我的旅行','back'),btn('💱 匯率換算','exchange',{c:'g'}),h('strong',{},t.name),h('div',{class:'tabs'},tabs.map(x=>h('button',{class:'btn s',type:'button','data-a':'tab','data-id':x[0],'aria-current':S.tab===x[0]?'page':'false'},x[1]))),btn('編輯旅程','editTrip',{c:'ye',d:{'data-id':t.id}})));
+const nav=h('nav',{class:'nav','aria-label':'旅程導覽'},h('div',{class:'in'},h('button',{class:'btn s w nav-back',type:'button','data-a':'back'},'← 我的旅行'),h('button',{class:'btn s g nav-exchange',type:'button','data-a':'exchange'},'💱 匯率換算'),h('strong',{class:'trip-name'},t.name),h('div',{class:'tabs'},tabs.map(x=>h('button',{class:'btn s',type:'button','data-a':'tab','data-id':x[0],'aria-current':S.tab===x[0]?'page':'false'},x[1]))),h('button',{class:'btn s nav-edit',type:'button','data-a':'editTrip','data-id':t.id},'編輯旅程')));
 const body={home:tHome,fl:tFl,day:tDay,todo:tTodo,stay:tStay}[S.tab](t);return h('div',{},nav,h('main',{class:'wrap'},body))}
 const crud=(k,o)=>[btn('編輯','edit',{d:{'data-k':k,'data-id':o.id}}),btn('刪除','del',{d:{'data-k':k,'data-id':o.id}})];
 const addBtn=(k,l)=>h('button',{class:'btn p',type:'button','data-a':'add','data-k':k},'＋ '+l);
