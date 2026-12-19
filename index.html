@@ -276,6 +276,6 @@ render();
 window.tripbook={get:()=>JSON.parse(JSON.stringify(DB)),set:d=>{if(!d||!Array.isArray(d.trips))throw Error('行程資料格式錯誤');DB=JSON.parse(JSON.stringify(d));DB.trips.forEach(norm);S.v='home';render()},h,modal,toast};
 </script>
 <script type="module" src="./exchange.js"></script>
-<script type="module" src="./cloud.js"></script>
+<script type="module" src="./cloud.js?v=20261219-mobile-2"></script>
 </body>
 </html>
