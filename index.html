@@ -56,7 +56,7 @@ input[type=checkbox]{width:24px;min-height:24px;display:inline-block;vertical-al
 </style>
 </head>
 <body>
-<div id="app"></div><div id="toast" role="status" aria-live="polite"></div>
+<div id="account" class="wrap" style="padding-bottom:12px"></div><div id="app"></div><div id="toast" role="status" aria-live="polite"></div>
 <script>
 'use strict';
 /* ===== utils ===== */
@@ -78,7 +78,7 @@ function copy(txt){if(!txt)return toast('沒有可複製的內容',1);const ok=(
 let DB,S={v:'home',tab:'home',day:null,arch:false,mode:'開車'};
 const T=()=>DB.trips.find(t=>t.id===S.tid);
 function norm(t){['cities','flights','transports','days','items','todos','stays'].forEach(k=>{if(!Array.isArray(t[k]))t[k]=[]});t.id=t.id||uid();t.name=String(t.name||'未命名旅程');return t}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(DB));toast('已自動儲存')}catch(e){toast('儲存失敗：'+e.message,1)}}
+function save(){try{if(window.cloudSave)window.cloudSave(DB);else localStorage.setItem(KEY,JSON.stringify(DB));toast('已儲存在此瀏覽器')}catch(e){toast('儲存失敗：'+e.message,1)}}
 function load(){try{const r=localStorage.getItem(KEY);if(r){const d=JSON.parse(r);if(d&&Array.isArray(d.trips)){d.trips.forEach(norm);return d}}}catch(e){toast('讀取資料失敗',1)}return null}
 function clone(t){const c=JSON.parse(JSON.stringify(t)),m={};c.id=uid();c.name+='（複本）';c.archived=false;['cities','days'].forEach(k=>c[k].forEach(o=>{m[o.id]=uid();o.id=m[o.id]}));['flights','transports','items','todos','stays'].forEach(k=>c[k].forEach(o=>{o.id=uid();if(o.cityId)o.cityId=m[o.cityId]||'';if(o.dayId)o.dayId=m[o.dayId]||''}));return c}
 function demo(){const s=add(today(),60),D=n=>fd(add(s,n));const c1={id:uid(),name:'胡志明市',country:'越南',from:D(0),to:D(1)},c2={id:uid(),name:'峴港',country:'越南',from:D(2),to:D(3)};
@@ -155,13 +155,13 @@ function cd(t){const a=pd(t.start),b=pd(t.end),n=today();if(!a)return'尚未設�
 const span=t=>{const a=pd(t.start),b=pd(t.end);return a&&b&&b>=a?(dd(a,b)+1)+' 天':'—'};
 const btn=(l,a,o={})=>h('button',Object.assign({class:'btn s '+(o.c||'w'),type:'button','data-a':a},o.d||{}),l);
 function viewHome(){const list=DB.trips.filter(t=>!!t.archived===S.arch);
-return h('main',{class:'wrap'},h('h1',{},'📒 我的旅行'),h('p',{class:'note'},'資料只保存在這個瀏覽器，不會同步到其他裝置，請定期匯出 JSON 備份。'),
-h('div',{class:'row'},h('button',{class:'btn p',type:'button','data-a':'newTrip'},'＋ 新增旅程'),btn('匯出全部','expAll',{c:'b'}),btn('匯入','imp',{c:'b'}),btn(S.arch?'返回進行中旅程':'查看已封存','togArch'),btn('重設示範資料','reset')),
+return h('main',{class:'wrap'},h('h1',{},'📒 我的旅行'),h('p',{class:'note'},'未登入時行程保存在此瀏覽器；登入 Google 後可同步到其他瀏覽器。建議定期匯出 JSON 備份。'),
+h('div',{class:'row'},h('button',{class:'btn p',type:'button','data-a':'newTrip'},'＋ 新增旅程'),btn('💱 匯率換算','exchange',{c:'g'}),btn('匯出全部','expAll',{c:'b'}),btn('匯入','imp',{c:'b'}),btn(S.arch?'返回進行中旅程':'查看已封存','togArch'),btn('重設示範資料','reset')),
 list.length?h('div',{class:'g',style:'margin-top:18px'},list.map((t,i)=>h('article',{class:'card c'+(i%4)},h('div',{class:'tape'}),illo(t),h('h2',{},t.name),t.sub?h('div',{class:'note'},t.sub):null,h('div',{},'🌏 '+(t.country||'—')+'｜'+(t.cities.map(c=>c.name).join('、')||'—')),h('div',{class:'note'},(t.start||'?')+' → '+(t.end||'?')+'（'+span(t)+'）'),h('div',{},h('span',{class:'b-'},'● '+status(t)),h('span',{class:'b-'},cd(t))),
 h('div',{class:'row',style:'margin-top:8px'},btn('開啟','open',{c:'p',d:{'data-id':t.id}}),btn('編輯','editTrip',{d:{'data-id':t.id}}),btn('複製','dupTrip',{d:{'data-id':t.id}}),btn(t.archived?'取消封存':'封存','arcTrip',{d:{'data-id':t.id}}),btn('匯出','expOne',{d:{'data-id':t.id}}),btn('刪除','delTrip',{d:{'data-id':t.id}}))))):
 h('div',{class:'card c1 empty',style:'margin-top:18px'},h('h2',{},S.arch?'沒有封存的旅程':'還沒有旅程'),h('p',{},S.arch?'封存的旅程會出現在這裡。':'建立第一趟旅程，開始整理你的手帳吧！'),S.arch?null:h('button',{class:'btn p',type:'button','data-a':'newTrip'},'＋ 新增旅程')))}
 function viewTrip(){const t=T();if(!t){S.v='home';return viewHome()}const tabs=[['home','首頁'],['fl','航班'],['day','每日行程'],['todo','待辦清單'],['stay','住宿']];
-const nav=h('nav',{class:'nav','aria-label':'旅程導覽'},h('div',{class:'in'},btn('← 我的旅行','back'),h('strong',{},t.name),h('div',{class:'tabs'},tabs.map(x=>h('button',{class:'btn s',type:'button','data-a':'tab','data-id':x[0],'aria-current':S.tab===x[0]?'page':'false'},x[1]))),btn('編輯旅程','editTrip',{c:'ye',d:{'data-id':t.id}})));
+const nav=h('nav',{class:'nav','aria-label':'旅程導覽'},h('div',{class:'in'},btn('← 我的旅行','back'),btn('💱 匯率換算','exchange',{c:'g'}),h('strong',{},t.name),h('div',{class:'tabs'},tabs.map(x=>h('button',{class:'btn s',type:'button','data-a':'tab','data-id':x[0],'aria-current':S.tab===x[0]?'page':'false'},x[1]))),btn('編輯旅程','editTrip',{c:'ye',d:{'data-id':t.id}})));
 const body={home:tHome,fl:tFl,day:tDay,todo:tTodo,stay:tStay}[S.tab](t);return h('div',{},nav,h('main',{class:'wrap'},body))}
 const crud=(k,o)=>[btn('編輯','edit',{d:{'data-k':k,'data-id':o.id}}),btn('刪除','del',{d:{'data-k':k,'data-id':o.id}})];
 const addBtn=(k,l)=>h('button',{class:'btn p',type:'button','data-a':'add','data-k':k},'＋ '+l);
@@ -192,6 +192,7 @@ function render(){const a=$('#app');a.replaceChildren(S.v==='home'?viewHome():vi
 const miss=t=>{const a=pd(t.start),b=pd(t.end);if(!a||!b)return 0;const n=dd(a,b);if(n<0||n>90)return 0;for(let i=0;i<=n;i++)if(!t.days.some(d=>d.date===fd(add(a,i))))return 1;return 0};
 function fill(t){const a=pd(t.start),n=dd(a,pd(t.end));for(let i=0;i<=n;i++){const ds=fd(add(a,i));if(!t.days.some(d=>d.date===ds))t.days.push({id:uid(),date:ds,title:''})}}
 const A={
+exchange:()=>window.openExchange(),
 newTrip:()=>tripForm(),editTrip:id=>tripForm(id),open:id=>{S.tid=id;S.v='trip';S.tab='home';S.day=null;render();scrollTo(0,0)},back:()=>{S.v='home';render()},tab:id=>{S.tab=id;render()},
 togArch:()=>{S.arch=!S.arch;render()},
 dupTrip:id=>{DB.trips.unshift(clone(DB.trips.find(t=>t.id===id)));persist()},
@@ -212,6 +213,9 @@ document.addEventListener('change',e=>{const el=e.target,c=el.dataset&&el.datase
 /* ===== init ===== */
 DB=load();if(!DB){DB={v:2,trips:[demo()]};save()}
 render();
+window.tripbook={get:()=>JSON.parse(JSON.stringify(DB)),set:d=>{if(!d||!Array.isArray(d.trips))throw Error('行程資料格式錯誤');DB=JSON.parse(JSON.stringify(d));DB.trips.forEach(norm);S.v='home';render()},h,modal,toast};
 </script>
+<script type="module" src="./exchange.js"></script>
+<script type="module" src="./cloud.js"></script>
 </body>
 </html>
